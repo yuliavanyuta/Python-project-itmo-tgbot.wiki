@@ -30,13 +30,18 @@ def create_crypto_buttons():
 
 def get_crypto_data(ticker, interval='1d', limit='6'):
     url = f'https://api.binance.com/api/v3/klines?symbol={ticker}&interval={interval}&limit={limit}'
+
     response = requests.get(url)
+
     raw_data = response.json()
+
     ...
+
     return df
 
 
 # Функция для обновления данных по криптовалюте
+
 def update_crypto_data(ticker):
     crypto_data[ticker] = get_crypto_data(ticker) 
 # для того, чтобы обновить данные, нужно снова их запросить и обработать, поэтому вновь запускается вышеописанная функция
