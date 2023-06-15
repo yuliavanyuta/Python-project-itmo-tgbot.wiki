@@ -10,6 +10,7 @@ def create_crypto_buttons():
     markup = telebot.types.ReplyKeyboardMarkup(row_width=3)          
 # создание самих кнопок (задание им размеров)
     buttons = []
+    
     for crypto in crypto_list:
         buttons.append(telebot.types.KeyboardButton(crypto['name'])) 
 # выдача кнопкам названий
