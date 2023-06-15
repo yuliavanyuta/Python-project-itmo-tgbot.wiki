@@ -56,9 +56,7 @@ def update_crypto_data(ticker):
 
 def get_crypto_data(ticker, interval='1d', limit='6'):
 ...
-df = pd.DataFrame(raw_data, columns=['open_time', 'open', 'high', 'low', 'close', 'volume', 'close_time',
-                                         'quote_asset_volume', 'number_of_trades', 'last_price',
-                                         'taker_buy_quote_asset_volume', 'unknown'])
+df = pd.DataFrame(raw_data, columns=['open_time', 'open', 'high', 'low', 'close', 'volume', 'close_time', 'quote_asset_volume', 'number_of_trades', 'last_price', 'taker_buy_quote_asset_volume', 'unknown'])
        
 # здесь и далее обработка и структурирование данных с помощью pandas, нам необходимы лишь 4 колонки 
 из полученных с сайта данных, их и обработаем
