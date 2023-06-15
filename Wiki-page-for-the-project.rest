@@ -29,6 +29,7 @@ def create_crypto_buttons():
 # Функция для получения данных по криптовалюте
 def get_crypto_data(ticker, interval='1d', limit='6'):
 # указание ссылки и обозначение переменных, которые будут позже использоваться
+
     url = f'https://api.binance.com/api/v3/klines?symbol={ticker}&interval={interval}&limit={limit}'
     response = requests.get(url) # получение данных
     raw_data = response.json()
