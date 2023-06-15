@@ -43,7 +43,9 @@ def get_crypto_data(ticker, interval='1d', limit='6'):
 # Функция для обновления данных по криптовалюте
 
 def update_crypto_data(ticker):
-    crypto_data[ticker] = get_crypto_data(ticker) 
+
+    crypto_data[ticker] = get_crypto_data(ticker)
+
 # для того, чтобы обновить данные, нужно снова их запросить и обработать, поэтому вновь запускается вышеописанная функция
 
     3. pandas
@@ -56,14 +58,19 @@ def get_crypto_data(ticker, interval='1d', limit='6'):
 ...
 df = pd.DataFrame(raw_data, columns=['open_time', 'open', 'high', 'low', 'close', 'volume', 'close_time',
                                          'quote_asset_volume', 'number_of_trades', 'last_price',
-                                         'taker_buy_quote_asset_volume', 'unknown'])                 
+                                         'taker_buy_quote_asset_volume', 'unknown'])
+       
 # здесь и далее обработка и структурирование данных с помощью pandas, нам необходимы лишь 4 колонки 
 из полученных с сайта данных, их и обработаем
 
     df['open_time'] = pd.to_datetime(df['open_time'], unit='ms')
+
     df['close_time'] = pd.to_datetime(df['close_time'], unit='ms')
+
     df['open'] = pd.to_numeric(df['open'])
+
     df['close'] = pd.to_numeric(df['close'])
+
     return df
 
     4. matplotlib
@@ -72,30 +79,50 @@ df = pd.DataFrame(raw_data, columns=['open_time', 'open', 'high', 'low', 'close'
 
 Для создания подобных графиков мы написали следующую функцию:
 
-@bot.message_handler(func=lambda message: True)
 def handle_message(message):
+
     global screener
     ...
+
 # Выводим курс крипты
+
     else:
+
         for crypto in crypto_list:
+
 # для вывода курса определённой криптовалюты, нужно отследить, какую именно запросит пользователь
-            if message.text == crypto['name']:          
-                update_crypto_data(crypto['ticker']) # обновление данных
+
+            if message.text == crypto['name']:
+
+                update_crypto_data(crypto['ticker'])
+
                 current_crypto_data = crypto_data[crypto['ticker']]
+
 # Получаем данные за последние 6 дней
+
                 last_6_days_data = current_crypto_data[
                     current_crypto_data['open_time'] > datetime.now() - timedelta(days=7)]
+
 # Рисуем график изменения курса
+
                 plt.plot(last_6_days_data['open_time'], last_6_days_data['open'])
+
                 plt.title(f'{crypto["name"]} rate for the last 6 days')
+
                 plt.xlabel(r'Date')
+
                 plt.ylabel(r'Rate, USD')
+
                 plt.grid(True)
+
                 ...
+
 # Очищаем график для следующего вывода
+
                 plt.clf()
+
 # Выходим из цикла после отправки сообщения
+
                 break
 
     5. datetime
@@ -105,12 +132,19 @@ def handle_message(message):
 Демонстрация нашего использования этого модуля в коде программы:
 
 # эта функция собирает, обрабатывает и анализирует данные о криптовалютах
+
 # на приведённых строчках она представляет даты, которые понимает компьютер, на те, которые понимают люди, для удобства
+
     def get_crypto_data(ticker, interval='1d', limit='6'):
+
     ...
+
     df['open_time'] = pd.to_datetime(df['open_time'], unit='ms')
+
     df['close_time'] = pd.to_datetime(df['close_time'], unit='ms')
+
     ...
+
     return df
 
     6. time
@@ -120,9 +154,13 @@ def handle_message(message):
 Пример использования данной библиотеки:
 
 # Добавляем таймер для мониторинга каждую минуту
+
 def monitor_schedule(message):
+
     while True:
+
         monitor_crypto(message)
+
         time.sleep(60)
 
     7. io
@@ -132,10 +170,17 @@ def monitor_schedule(message):
 Пример нашего использования этого класса:
 
 def handle_message(message):
+
     global screener
+
     ...
+
 # Сохраняем график в буфер обмена
+
                 buffer = io.BytesIO()
+
                 plt.savefig(buffer, format='png')
+
                 buffer.seek(0)
+
                 ...
