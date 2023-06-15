@@ -30,7 +30,7 @@ def create_crypto_buttons():
 
 def get_crypto_data(ticker, interval='1d', limit='6'):
     url = f'https://api.binance.com/api/v3/klines?symbol={ticker}&interval={interval}&limit={limit}'
-    response = requests.get(url) # получение данных
+    response = requests.get(url)
     raw_data = response.json()
     ...
     return df
