@@ -101,8 +101,7 @@ def handle_message(message):
 
 # Получаем данные за последние 6 дней
 
-                last_6_days_data = current_crypto_data[
-                    current_crypto_data['open_time'] > datetime.now() - timedelta(days=7)]
+                last_6_days_data = current_crypto_data[current_crypto_data['open_time'] > datetime.now() - timedelta(days=7)]
 
 # Рисуем график изменения курса
 
