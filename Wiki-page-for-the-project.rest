@@ -60,15 +60,10 @@ df = pd.DataFrame(raw_data, columns=['open_time', 'open', 'high', 'low', 'close'
 из полученных с сайта данных, их и обработаем
 
     df['open_time'] = pd.to_datetime(df['open_time'], unit='ms')
-
     df['close_time'] = pd.to_datetime(df['close_time'], unit='ms')
-
     df['open'] = pd.to_numeric(df['open'])
-
     df['close'] = pd.to_numeric(df['close'])
-
     return df
-
 
     4. matplotlib
 
