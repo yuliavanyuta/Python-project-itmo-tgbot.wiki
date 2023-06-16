@@ -43,7 +43,6 @@ def get_crypto_data(ticker, interval='1d', limit='6'):
 # Функция для обновления данных по криптовалюте
 
 def update_crypto_data(ticker):
-
     crypto_data[ticker] = get_crypto_data(ticker)
 
 # для того, чтобы обновить данные, нужно снова их запросить и обработать, поэтому вновь запускается вышеописанная функция
