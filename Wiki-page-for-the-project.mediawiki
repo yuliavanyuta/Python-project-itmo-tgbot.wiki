@@ -21,137 +21,98 @@
 
 *Токен (бота в telegram) – это программное средство идентификации, который представлен в виде зашифрованной последовательности символов. С помощью токенов сервер идентифицирует виртуального помощника и определяет его уровень привилегий. Он генерируется системой авторизации автоматически и имеет привязку к конкретному объекту (боту).
 
-    2. requests
+2. requests
 
 Эта библиотека необходима для выполнения тех или иных запросов информации в интернете по протоколу HTTP и в целом для свободного взаимодействия с API-адресами. В нашей программе она используется для запроса статистики курсов различных криптовалют с сайта www.binance.com.
 Мы написали такую функцию для сбора и обработки данных о криптовалютах с сайта:
 
-# Функция для получения данных по криптовалюте
-
-def get_crypto_data(ticker, interval='1d', limit='6'):
-    url = f'https://api.binance.com/api/v3/klines?symbol={ticker}&interval={interval}&limit={limit}'
-
-    response = requests.get(url)
-    raw_data = response.json()
-    ...
-    return df
+    # Функция для получения данных по криптовалюте
+    def get_crypto_data(ticker, interval='1d', limit='6'):
+        url = f'https://api.binance.com/api/v3/klines?symbol={ticker}&interval={interval}&limit={limit}'
+        response = requests.get(url)
+        raw_data = response.json()
+        ...
+        return df
 
 
-# Функция для обновления данных по криптовалюте
+    # Функция для обновления данных по криптовалюте
+    def update_crypto_data(ticker):
+        crypto_data[ticker] = get_crypto_data(ticker)
+    # для того, чтобы обновить данные, нужно снова их запросить и обработать, поэтому вновь запускается вышеописанная функция
 
-def update_crypto_data(ticker):
-    crypto_data[ticker] = get_crypto_data(ticker)
-
-# для того, чтобы обновить данные, нужно снова их запросить и обработать, поэтому вновь запускается вышеописанная функция
-
-    3. pandas
+3. pandas
 
 Этот модуль нужен для анализа, обработки и вообще грамотной работы со структурированной информацией. Мы его использовали для обработки наших запросов просмотра статистики криптовалют. Поскольку цель нашей программы состоит в том, чтобы в одном месте свободно размещать курсы криптовалют относительно USD (доллар), нам необходимо было получить информацию, её просмотреть, обработать и вывести в необходимом (удобном) виде. Конечно, только на  pandas наша работа с курсами не заканчивается, с этим связана следующая библиотека, которую мы использовали.
 
 Демонстрация нашего использования данной библиотеки:
 
-def get_crypto_data(ticker, interval='1d', limit='6'):
-
-...
-
-df = pd.DataFrame(raw_data, columns=['open_time', 'open', 'high', 'low', 'close', 'volume', 'close_time', 'quote_asset_volume', 'number_of_trades', 'last_price', 'taker_buy_quote_asset_volume', 'unknown'])
-       
-# здесь и далее обработка и структурирование данных с помощью pandas, нам необходимы лишь 4 колонки 
-из полученных с сайта данных, их и обработаем
-
-    df['open_time'] = pd.to_datetime(df['open_time'], unit='ms')
-    
-    df['close_time'] = pd.to_datetime(df['close_time'], unit='ms')
+    def get_crypto_data(ticker, interval='1d', limit='6'):
     ...
+        df = pd.DataFrame(raw_data, columns=['open_time', 'open', 'high', 'low', 'close', 'volume', 'close_time', 'quote_asset_volume', 'number_of_trades', 'last_price', 'taker_buy_quote_asset_volume', 'unknown'])
+       
+        # здесь и далее обработка и структурирование данных с помощью pandas, нам необходимы лишь 4 колонки из полученных с сайта данных, их и обработаем
+        df['open_time'] = pd.to_datetime(df['open_time'], unit='ms')
+        df['close_time'] = pd.to_datetime(df['close_time'], unit='ms')
+        df['open'] = pd.to_numeric(df['open'])
+        df['close'] = pd.to_numeric(df['close'])
+        return df
 
-    4. matplotlib
+4. matplotlib
 
 Эта библиотека нужна для построения математических моделей (графиков, в частности). В нашей программе она необходима для создания графиков, которые и выводятся пользователю при запросе курса определённой криптовалюты, чтобы наглядно показать его изменение в течение последних семи дней. 
 
 Для создания подобных графиков мы написали следующую функцию:
 
-def handle_message(message):
+    def handle_message(message):
+        global screener
+        ...
+    # Выводим курс крипты
+        else:
+            for crypto in crypto_list:
+    # для вывода курса определённой криптовалюты, нужно отследить, какую именно запросит пользователь
+                if message.text == crypto['name']:
+                    update_crypto_data(crypto['ticker'])
+                    current_crypto_data = crypto_data[crypto['ticker']]
+    # Получаем данные за последние 6 дней
+                    last_6_days_data = current_crypto_data[current_crypto_data['open_time'] > datetime.now() - timedelta(days=7)]
+    # Рисуем график изменения курса
+                    plt.plot(last_6_days_data['open_time'], last_6_days_data['open'])
+                    plt.title(f'{crypto["name"]} rate for the last 6 days')
+                    plt.xlabel(r'Date')
+                    plt.ylabel(r'Rate, USD')
+                    plt.grid(True)
+                    ...
+    # Очищаем график для следующего вывода
+                    plt.clf()
+    # Выходим из цикла после отправки сообщения
+                    break
 
-    global screener
-    ...
-
-# Выводим курс крипты
-
-    else:
-
-        for crypto in crypto_list:
-
-# для вывода курса определённой криптовалюты, нужно отследить, какую именно запросит пользователь
-
-            if message.text == crypto['name']:
-
-                update_crypto_data(crypto['ticker'])
-
-                current_crypto_data = crypto_data[crypto['ticker']]
-
-# Получаем данные за последние 6 дней
-
-                last_6_days_data = current_crypto_data[current_crypto_data['open_time'] > datetime.now() - timedelta(days=7)]
-
-# Рисуем график изменения курса
-
-                plt.plot(last_6_days_data['open_time'], last_6_days_data['open'])
-
-                plt.title(f'{crypto["name"]} rate for the last 6 days')
-
-                plt.xlabel(r'Date')
-
-                plt.ylabel(r'Rate, USD')
-
-                plt.grid(True)
-
-                ...
-
-# Очищаем график для следующего вывода
-
-                plt.clf()
-
-# Выходим из цикла после отправки сообщения
-
-                break
-
-    5. datetime
+5. datetime
 
 Этот модуль позволяет управлять датами и временем, представляя их в таком виде, в котором пользователи смогут их понимать. В своей программе мы его использовали для обработки и вывода дат изменения криптовалют, например, сегодня 26.09.2022 биткоины стоят столько-то, а 27.09.2022 - столько-то. Это понадобится для построения графиков, поскольку именно даты откладываются по оси абсцисс в каждом таком графике.
 
 Демонстрация нашего использования этого модуля в коде программы:
 
-# эта функция собирает, обрабатывает и анализирует данные о криптовалютах
+    # эта функция собирает, обрабатывает и анализирует данные о криптовалютах
+    # на приведённых строчках она представляет даты, которые понимает компьютер, на те, которые понимают люди, для удобства
+        def get_crypto_data(ticker, interval='1d', limit='6'):
+        ...
+        df['open_time'] = pd.to_datetime(df['open_time'], unit='ms')
+        df['close_time'] = pd.to_datetime(df['close_time'], unit='ms')
+        ...
+        return df
 
-# на приведённых строчках она представляет даты, которые понимает компьютер, на те, которые понимают люди, для удобства
-
-    def get_crypto_data(ticker, interval='1d', limit='6'):
-
-    ...
-
-    df['open_time'] = pd.to_datetime(df['open_time'], unit='ms')
-
-    df['close_time'] = pd.to_datetime(df['close_time'], unit='ms')
-
-    ...
-
-    return df
-
-    6. time
+6. time
 
 Эта библиотека нужна для отслеживания времени в самом коде программы для выполнения тех или иных команд спустя определённое количество времени.
 
 Пример использования данной библиотеки:
 
-# Добавляем таймер для мониторинга каждую минуту
-
-def monitor_schedule(message):
-
-    while True:
-
-        monitor_crypto(message)
-
-        time.sleep(60)
+    # Добавляем таймер для мониторинга каждую минуту
+    def monitor_schedule(message):
+        while True:
+            monitor_crypto(message)
+            time.sleep(60)
 
     7. io
 
@@ -159,18 +120,11 @@ def monitor_schedule(message):
 
 Пример нашего использования этого класса:
 
-def handle_message(message):
-
-    global screener
-
-    ...
-
-# Сохраняем график в буфер обмена
-
-                buffer = io.BytesIO()
-
-                plt.savefig(buffer, format='png')
-
-                buffer.seek(0)
-
-                ...
+    def handle_message(message):
+        global screener
+        ...
+    # Сохраняем график в буфер обмена
+                    buffer = io.BytesIO()
+                    plt.savefig(buffer, format='png')
+                    buffer.seek(0)
+                    ...
